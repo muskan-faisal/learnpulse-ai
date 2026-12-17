@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LearnPulse AI 2.0 - Smart Personalized Learning Ecosystem</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --secondary: #10b981;
+      --dark: #0f172a;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); margin: 0; padding: 15px; }
+    .app-shell { max-width: 1000px; margin: auto; background: var(--card); border-radius: 20px; box-shadow: 0 12px 35px rgba(0,0,0,0.08); overflow: hidden; }
+    
+    .topbar { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: white; padding: 22px 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 15px; }
+    .brand h1 { margin: 0; font-size: 26px; display: flex; align-items: center; gap: 8px; }
+    .brand p { margin: 4px 0 0; font-size: 13.5px; opacity: 0.9; }
+    .pulse-badge { background: rgba(255,255,255,0.18); backdrop-filter: blur(6px); padding: 10px 16px; border-radius: 12px; text-align: right; border: 1px solid rgba(255,255,255,0.25); }
+    .pulse-badge .score { font-size: 20px; font-weight: bold; color: #fde047; }
+    .pulse-badge .label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .nav-tabs { display: flex; background: #e2e8f0; padding: 6px; gap: 6px; overflow-x: auto; }
+    .tab-btn { flex: 1; min-width: 140px; padding: 12px 14px; border: none; background: transparent; border-radius: 10px; font-weight: 600; font-size: 14px; color: #475569; cursor: pointer; transition: 0.2s; }
+    .tab-btn.active { background: white; color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+
+    .content { padding: 26px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+    input[type="text"], input[type="date"], select { width: 100%; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14.5px; margin-bottom: 14px; }
+    
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .chip { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 20px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .chip:hover { background: var(--primary); color: white; }
+
+    .dropzone { border: 2px dashed #93c5fd; background: #f8fafc; padding: 16px; border-radius: 12px; text-align: center; cursor: pointer; margin-bottom: 15px; }
+    .dropzone:hover { background: #eff6ff; border-color: var(--primary); }
+    .dropzone input { display: none; }
+
+    .btn { padding: 12px 20px; border: none; border-radius: 10px; font-weight: 600; font-size: 15px; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-primary { background: var(--primary); color: white; width: 100%; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-audio { background: #dbeafe; color: #1e40af; padding: 6px 12px; font-size: 12.5px; border-radius: 8px; }
+    .btn-mic { background: #ef4444; color: white; }
+    .btn-mic.listening { animation: pulse 1s infinite; background: #dc2626; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.6); } 70% { box-shadow: 0 0 0 12px rgba(239,68,68,0); } 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); } }
+
+    .summary-card { background: #f8fafc; border-radius: 12px; padding: 18px; border-left: 5px solid var(--primary); }
+    .summary-card.urdu { border-left-color: var(--secondary); background: #f0fdf4; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .card-header h3 { margin: 0; font-size: 16px; }
+
+    .flashcard-container { perspective: 1000px; height: 190px; cursor: pointer; margin-bottom: 15px; }
+    .flashcard { width: 100%; height: 100%; position: relative; transition: transform 0.6s; transform-style: preserve-3d; }
+    .flashcard.flipped { transform: rotateY(180deg); }
+    .fc-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; border-radius: 14px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+    .fc-front { background: linear-gradient(135deg, #eff6ff, #dbeafe); border: 1px solid #93c5fd; color: #1e3a8a; }
+    .fc-back { background: linear-gradient(135deg, #ecfdf5, #d1fae5); border: 1px solid #6ee7b7; color: #065f46; transform: rotateY(180deg); }
+
+    .quiz-opt { width: 100%; text-align: left; background: #f8fafc; border: 1px solid #cbd5e1; padding: 12px 15px; border-radius: 10px; margin: 8px 0; cursor: pointer; font-size: 14.5px; }
+    .quiz-opt:hover { background: #eff6ff; border-color: var(--primary); }
+
+    .plan-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; line-height: 1.6; white-space: pre-line; }
+    .loader { text-align: center; color: var(--primary); font-weight: 600; margin: 14px 0; display: none; }
+    .footer { text-align: center; padding: 16px; background: #f8fafc; border-top: 1px solid #e2e8f0; font-size: 13px; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <div class="topbar">
+    <div class="brand">
+      <h1>⚡ LearnPulse AI 2.0</h1>
+      <p>Smart Personalized Learning Ecosystem • Bilingual AI Tutor for Every Student</p>
+    </div>
+    <div class="pulse-badge">
+      <div class="label">Learning Pulse Score</div>
+      <div class="score" id="pulseScoreDisplay">85% Ready</div>
+      <div style="font-size: 11px; opacity: 0.85;" id="weakAreaText">Focus: Memory & Registers</div>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('notesTab', this)">📘 Smart Notes & Scanner</button>
+    <button class="tab-btn" onclick="switchTab('voiceTab', this)">🎙️ Voice AI Teacher</button>
+    <button class="tab-btn" onclick="switchTab('flashTab', this)">🗂️ Flashcards & Quiz</button>
+    <button class="tab-btn" onclick="switchTab('plannerTab', this)">📅 AI Study Planner</button>
+  </div>
+
+  <div class="content">
+    <div id="notesTab" class="tab-pane active">
+      <div class="grid-2">
+        <div>
+          <label>Select Education Level:</label>
+          <select id="eduLevel">
+            <option value="University (BS / Higher Education)">🎓 University (BS / Higher Education)</option>
+            <option value="College (FSc / ICS / A-Levels)">🏫 College (FSc / ICS / A-Levels)</option>
+            <option value="School (Matric / O-Levels)">🎒 School (Matric / O-Levels)</option>
+          </select>
+        </div>
+        <div>
+          <label>Quick Sample Topics (Click to test):</label>
+          <div class="chips">
+            <span class="chip" onclick="setTopic('Database Normalization (1NF, 2NF, 3NF)')">CS403: Normalization</span>
+            <span class="chip" onclick="setTopic('Newton Laws of Motion')">Physics: Newton's Laws</span>
+            <span class="chip" onclick="setTopic('Human Heart & Blood Circulation')">Biology: Human Heart</span>
+          </div>
+        </div>
+      </div>
+
+      <label>Enter Any Topic, Paste Lecture Link, or Upload Handwritten Notes / PDF:</label>
+      <input type="text" id="topicInput" value="Database Normalization (1NF, 2NF, 3NF)" placeholder="Type any subject topic here...">
+
+      <div class="dropzone" onclick="document.getElementById('noteFile').click()">
+        <strong>📄 Upload PDF Notes, Handwritten Page Photo, or Diagram</strong>
+        <div style="font-size: 12.5px; color: #64748b; margin-top: 4px;" id="fileStatusText">Supports PDF, JPG, PNG, TXT (Click to browse)</div>
+        <input type="file" id="noteFile" accept=".pdf,.png,.jpg,.jpeg,.txt" onchange="handleFile(event)">
+      </div>
+
+      <button class="btn btn-primary" onclick="generateAllContent()">✨ Generate Bilingual Notes, Flashcards & Quiz</button>
+      <div class="loader" id="mainLoader">🤖 LearnPulse AI is analyzing your syllabus & creating personalized study material...</div>
+
+      <div class="grid-2" style="margin-top: 22px;">
+        <div class="summary-card">
+          <div class="card-header">
+            <h3>📘 English Explanation</h3>
+            <button class="btn btn-audio" onclick="speakText('engText')">🔊 Listen</button>
+          </div>
+          <p id="engText" style="font-size: 14.5px; line-height: 1.6; margin: 0;"><strong>Database Normalization:</strong> It is a systematic process of organizing database tables to reduce data redundancy and prevent update anomalies. 1NF removes repeating groups, 2NF removes partial dependencies, and 3NF removes transitive dependencies.</p>
+        </div>
+
+        <div class="summary-card urdu">
+          <div class="card-header">
+            <h3>📗 Asaan Urdu Summary</h3>
+            <button class="btn btn-audio" onclick="speakText('urduText')">🔊 Listen</button>
+          </div>
+          <p id="urduText" style="font-size: 14.5px; line-height: 1.6; margin: 0;"><strong>Normalization ka Matlab:</strong> Database mein ek hi data ko baar-baar duplicate hone se bachane ke tareeqay ko Normalization kehte hain. Is se database saaf rehta hai aur data update karte waqt ghalatiyon ka khatra khatam ho jata hai.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="voiceTab" class="tab-pane">
+      <h2>🎙️ Voice-to-Voice Personal AI Teacher</h2>
+      <p style="color: var(--muted); font-size: 14px;">Apna sawal mic par click karke bolein (ya type karein)—LearnPulse AI aapko aasan Urdu aur English mein samjhayega aur bol kar sunayega.</p>
+
+      <div style="display: flex; gap: 10px; margin-bottom: 14px;">
+        <input type="text" id="voiceQueryInput" style="margin-bottom: 0;" placeholder="Ask any doubt (e.g., Primary key aur Foreign key mein kya farq hai?)...">
+        <button class="btn btn-mic" id="micBtn" onclick="startVoiceRecognition()">🎤 Speak</button>
+      </div>
+
+      <button class="btn btn-primary" onclick="askVoiceTeacher()">Ask AI Teacher</button>
+      <div class="loader" id="voiceLoader">🤖 AI Teacher is preparing your answer...</div>
+
+      <div class="summary-card" style="margin-top: 20px;">
+        <div class="card-header">
+          <h3>🤖 AI Teacher's Response</h3>
+          <button class="btn btn-audio" onclick="speakText('voiceReplyText')">🔊 Listen Audio Answer</button>
+        </div>
+        <p id="voiceReplyText" style="font-size: 15px; line-height: 1.6; margin: 0;">Assalam-o-Alaikum! Main aapka LearnPulse AI Teacher hoon. Ooper mic button daba kar ya likh kar koi bhi sawal poochein, main aapko foran aasan lafzon mein samjhaunga!</p>
+      </div>
+    </div>
+
+    <div id="flashTab" class="tab-pane">
+      <h2>🗂️ Interactive Flip Flashcard (Click Card to Flip)</h2>
+      <div class="flashcard-container" onclick="this.querySelector('.flashcard').classList.toggle('flipped')">
+        <div class="flashcard">
+          <div class="fc-face fc-front">
+            <span style="font-size: 12px; font-weight: bold; text-transform: uppercase; margin-bottom: 8px;">Question / Concept (Tap to Flip)</span>
+            <h3 id="fcQuestion" style="margin: 0;">What is the main purpose of Third Normal Form (3NF)?</h3>
+          </div>
+          <div class="fc-face fc-back">
+            <span style="font-size: 12px; font-weight: bold; text-transform: uppercase; margin-bottom: 8px;">Answer / Key Takeaway</span>
+            <p id="fcAnswer" style="margin: 0; font-weight: 600;">3NF eliminates transitive dependency, ensuring non-key attributes depend only on the Primary Key.</p>
+          </div>
+        </div>
+      </div>
+
+      <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 22px 0;">
+
+      <h2>📝 Smart Practice Quiz (Updates Your Pulse Score)</h2>
+      <p id="quizQ" style="font-weight: bold; font-size: 15.5px;">Q1: Which normal form removes partial functional dependency?</p>
+      <div id="quizOptionsBox">
+        <button class="quiz-opt" onclick="evaluateQuiz(false, 'Second Normal Form (2NF)')">First Normal Form (1NF)</button>
+        <button class="quiz-opt" onclick="evaluateQuiz(true, 'Second Normal Form (2NF)')">Second Normal Form (2NF)</button>
+        <button class="quiz-opt" onclick="evaluateQuiz(false, 'Second Normal Form (2NF)')">Boyce-Codd Normal Form (BCNF)</button>
+      </div>
+      <p id="quizFeedback" style="font-weight: bold; margin-top: 12px;"></p>
+    </div>
+
+    <div id="plannerTab" class="tab-pane">
+      <h2>📅 AI Exam Study Planner & Countdown</h2>
+      <p style="color: var(--muted); font-size: 14px;">Apne exam ki tareekh aur syllabus chapters likhein—LearnPulse AI aapke liye rozana ka smart timetable bana dega.</p>
+
+      <div class="grid-2">
+        <div>
+          <label>Subject Name:</label>
+          <input type="text" id="planSubject" value="CS403 - Database Management Systems">
+        </div>
+        <div>
+          <label>Exam Date:</label>
+          <input type="date" id="planDate" value="2026-12-28">
+        </div>
+      </div>
+
+      <label>Chapters / Topics to Cover:</label>
+      <input type="text" id="planTopics" value="Lectures 1 to 18 (ERD, Relational Model, Keys, Normalization)">
+
+      <button class="btn btn-primary" onclick="generateStudyPlan()">🗓️ Generate My Smart Study Timetable</button>
+      <div class="loader" id="planLoader">🤖 Building your personalized daily study schedule...</div>
+
+      <div class="plan-box" id="planOutput" style="margin-top: 18px;">
+        <strong>📌 Sample Smart Study Plan:</strong>
+        • <strong>Day 1–2:</strong> Database Basics, 3-Level Architecture & Data Models (Lectures 1–8)
+        • <strong>Day 3–4:</strong> Entity-Relationship Diagrams (ERD), Attributes & Cardinalities (Lectures 9–13)
+        • <strong>Day 5:</strong> Relational Keys, Integrity Constraints & ERD-to-Table Mapping (Lectures 14–18)
+        • <strong>Final Day:</strong> Full Practice Quiz & Weak-Area Revision on LearnPulse AI!
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <strong>LearnPulse AI 2.0</strong> • Founder & Developer: <strong>Muskan Faisal</strong> (BS IT, Virtual University of Pakistan)
+  </div>
+</div>
+
+<script>
+  // ⚠️ YAHAN APNI GOOGLE GEMINI API KEY PASTE KAREIN
+  const API_KEY = "AQ.Ab8RN6KBs-aDge9wcESFjBzvpAr8QdQUY4b9MPQ0mKbYvVN5oQ";
+  const MODEL_URL = "https://googleapis.com" + API_KEY;
+  let uploadedFile = null;
+  let pulseScore = 85;
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function setTopic(t) {
+    document.getElementById('topicInput').value = t;
+  }
+
+  function handleFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      uploadedFile = {
+        mimeType: file.type || "text/plain",
+        base64: e.target.result.split(',')[1],
+        name: file.name
+      };
+      document.getElementById('fileStatusText').innerHTML = `<span style="color:#10b981; font-weight:bold;">✅ Attached: ${file.name}</span>`;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function speakText(elementId) {
+    const text = document.getElementById(elementId).innerText;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 0.95;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function startVoiceRecognition() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) return alert("Aapka browser Voice Recognition support nahi karta. Chrome use karein.");
+    
+    const recognition = new SpeechRecognition();
+    const micBtn = document.getElementById('micBtn');
+    recognition.lang = 'en-US';
+    
+    recognition.onstart = () => { micBtn.classList.add('listening'); micBtn.innerText = "🛑 Listening..."; };
+    recognition.onend = () => { micBtn.classList.remove('listening'); micBtn.innerText = "🎤 Speak"; };
+    recognition.onresult = (event) => {
+      document.getElementById('voiceQueryInput').value = event.results[0][0].transcript;
+    };
+    recognition.start();
+  }
+
+  async function callGemini(prompt, fileObj = null) {
+    if (API_KEY === "YAHAN_APNI_GEMINI_API_KEY_PASTE_KAREIN") {
+      throw new Error("Live AI chalane ke liye code mein apni Gemini API Key paste karein!");
+    }
+    const parts = [{ text: prompt }];
+    if (fileObj) {
+      parts.push({ inline_data: { mime_type: fileObj.mimeType, data: fileObj.base64 } });
+    }
+    const res = await fetch(MODEL_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contents: [{ parts }] })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    return data.candidates[0].content.parts[0].text;
+  }
+
+  async function generateAllContent() {
+    const topic = document.getElementById('topicInput').value.trim();
+    const level = document.getElementById('eduLevel').value;
+    if (!topic && !uploadedFile) return alert("Please enter a topic or upload a file!");
+
+    const loader = document.getElementById('mainLoader');
+    loader.style.display = "block";
+
+    const source = uploadedFile ? `Analyze attached file "${uploadedFile.name}" (${topic})` : `Topic: "${topic}"`;
+    const prompt = `
+      You are LearnPulse AI 2.0, an EdTech tutor for Pakistani students.
+      Level: ${level}. ${source}.
+      Return ONLY valid JSON (no markdown) with these exact keys:
+      {
+        "english": "3-4 lines clear summary in English",
+        "urdu": "Same 3-4 lines summary in simple Roman Urdu (Asaan Fahm)",
+        "fc_q": "One concise flashcard question",
+        "fc_a": "Short flashcard answer",
+        "quiz_q": "One exam-style MCQ question",
+        "options": ["Option 1", "Option 2", "Option 3"],
+        "correct": "Exact text of correct option",
+        "weak_focus": "Short 2-3 word topic suggestion"
+      }
+    `;
+
+    try {
+      const raw = await callGemini(prompt, uploadedFile);
+      const data = JSON.parse(raw.replace(/```json|```/g, "").trim());
+
+      document.getElementById('engText').innerText = data.english;
+      document.getElementById('urduText').innerText = data.urdu;
+      document.getElementById('fcQuestion').innerText = data.fc_q;
+      document.getElementById('fcAnswer').innerText = data.fc_a;
+      document.getElementById('quizQ').innerText = "Q1: " + data.quiz_q;
+      document.getElementById('weakAreaText').innerText = "Focus: " + data.weak_focus;
+
+      const optBox = document.getElementById('quizOptionsBox');
+      optBox.innerHTML = "";
+      document.getElementById('quizFeedback').innerText = "";
+
+      data.options.forEach(opt => {
+        const b = document.createElement('button');
+        b.className = 'quiz-opt';
+        b.innerText = opt;
+        b.onclick = () => evaluateQuiz(opt.trim() === data.correct.trim(), data.correct);
+        optBox.appendChild(b);
+      });
+
+      alert("✅ Bilingual Notes, Flashcard & Quiz updated! Check all tabs.");
+    } catch (e) {
+      alert(e.message);
+    } finally {
+      loader.style.display = "none";
+    }
+  }
+
+  function evaluateQuiz(isCorrect, correctAns) {
+    const fb = document.getElementById('quizFeedback');
+    if (isCorrect) {
+      pulseScore = Math.min(100, pulseScore + 5);
+      fb.style.color = "#10b981";
+      fb.innerText = `✅ Correct! Your Learning Pulse Score increased to ${pulseScore}%!`;
+    } else {
+      pulseScore = Math.max(50, pulseScore - 3);
+      fb.style.color = "#ef4444";
+      fb.innerText = `❌ Incorrect. Correct Answer: ${correctAns}. Pulse Score: ${pulseScore}%`;
+    }
+    document.getElementById('pulseScoreDisplay').innerText = `${pulseScore}% Ready`;
+  }
+
+  async function askVoiceTeacher() {
+    const q = document.getElementById('voiceQueryInput').value.trim();
+    if (!q) return alert("Please speak or type a question!");
+    const loader = document.getElementById('voiceLoader');
+    loader.style.display = "block";
+
+    try {
+      const reply = await callGemini(`You are LearnPulse AI Voice Teacher. Student asks: "${q}". Reply in 2-3 friendly sentences using easy Roman Urdu and English.`);
+      document.getElementById('voiceReplyText').innerText = reply;
+      speakText('voiceReplyText');
+    } catch (e) {
+      alert(e.message);
+    } finally {
+      loader.style.display = "none";
+    }
+  }
+
+  async function generateStudyPlan() {
+    const subj = document.getElementById('planSubject').value;
+    const date = document.getElementById('planDate').value;
+    const topics = document.getElementById('planTopics').value;
+    const loader = document.getElementById('planLoader');
+    loader.style.display = "block";
+
+    try {
+      const plan = await callGemini(`Create a concise 4-bullet daily exam study plan for Subject: "${subj}", Exam Date: "${date}", Topics: "${topics}". Keep it practical and motivating.`);
+      document.getElementById('planOutput').innerText = plan;
+    } catch (e) {
+      alert(e.message);
+    } finally {
+      loader.style.display = "none";
+    }
+  }
+</script>
+
+</body>
+</html>
