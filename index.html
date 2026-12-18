@@ -300,7 +300,7 @@
     if (!key) throw new Error("Ooper yellow bar mein apni Gemini API Key paste karke 'Save & Activate' dabayein!");
     
     const host = "generativelanguage" + ".googleapis.com";
-    const url = "https://" + host + "/v1beta/models/gemini-2.5-flash:generateContent?key=" + key;
+    const url = "https://" + host + "/v1beta/models/gemini-3.5-flash:generateContent?key=" + key;
 
     const parts = [{ text: prompt }];
     if (fileObj) parts.push({ inline_data: { mime_type: fileObj.mimeType, data: fileObj.base64 } });
