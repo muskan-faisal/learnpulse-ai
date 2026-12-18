@@ -236,8 +236,10 @@
 
 <script>
   // ⚠️ YAHAN APNI GOOGLE GEMINI API KEY PASTE KAREIN
-  const API_KEY = "AQ.Ab8RN6KBs-aDge9wcESFjBzvpAr8QdQUY4b9MPQ0mKbYvVN5oQ";
-  const MODEL_URL = "https://googleapis.com" + API_KEY;
+  const API_KEY = "AQ.Ab8RN6KBs-aDge9wcESFjBzvpAr8QdQUY4b9MPQ0mKbYvVN5oQ"
+  const HOST = "generativelanguage" + ".googleapis.com";
+  const MODEL_URL = "https://" + HOST + "/v1beta/models/gemini-2.5-flash:generateContent?key=" + API_KEY;
+  
   let uploadedFile = null;
   let pulseScore = 85;
 
