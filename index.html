@@ -245,7 +245,8 @@
 
   function saveUserKey() {
     const val = document.getElementById("userApiKeyInput").value.trim();
-    if (!val || !val.startsWith("AIza")) {
+    if (!val || val.length < 15) {
+
       return alert("Please paste a valid Gemini API key starting with AIza...");
     }
     localStorage.setItem("lp_safe_api_key", val);
